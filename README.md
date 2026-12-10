@@ -88,9 +88,10 @@ Resultado esperado: las cuatro pruebas quedan verdes (`/`, `/api/hello`, `/healt
 ### Salida HTTP de `GET /api/info`
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 
 Content-Type: application/json
-Content-Length: 72
+Content-Length: 67
+Date: Thu, 10 Dec 2026 18:23:46 GMT
 
 {"application":"hello-server","purpose":"observe-server-execution"}
 ```
