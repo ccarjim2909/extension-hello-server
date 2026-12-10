@@ -59,6 +59,57 @@ Explica el recorrido desde Tomcat embebido hasta el conversor JSON y por qué el
 
 No entregues `target/`, archivos del IDE ni capturas de toda la pantalla.
 
+---
+
+## Evidencia de esta extensión
+
+### Versiones verificadas
+
+- Java 25 (Temurin)
+- Maven Wrapper 3.9.11 (`./mvnw --version`)
+- Spring Boot 4
+- JUnit 5 + MockMvc
+
+### Comandos de línea base
+
+```bash
+./mvnw --version
+./mvnw test
+```
+
+Resultado esperado: las cuatro pruebas quedan verdes (`/`, `/api/hello`, `/health`, `/api/info`).
+
+### Salida de pruebas
+
+```
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+```
+
+### Salida HTTP de `GET /api/info`
+
+```http
+HTTP/1.1 200
+Content-Type: application/json
+Content-Length: 72
+
+{"application":"hello-server","purpose":"observe-server-execution"}
+```
+
+### Recorrido desde Tomcat hasta el cliente
+
+1. El navegador o `curl` envía una petición HTTP `GET /api/info` al puerto 8080.
+2. El **servidor Tomcat embebido** de Spring Boot acepta la conexión TCP y lee la petición cruda (bytes).
+3. Tomcat la convierte en un objeto `HttpServletRequest` y la despacha a través del **Servlet Dispatcher** de Spring MVC (`DispatcherServlet`).
+4. Spring MVC inspecciona el `@RestController` `HelloController`, encuentra `@GetMapping("/api/info")` e invoca el método `info()`.
+5. El método devuelve un `Map<String, String>` (un objeto Java en memoria del servidor).
+6. Spring usa un **`HttpMessageConverter`** (por defecto `MappingJackson2HttpMessageConverter` con Jackson) para serializar ese mapa a JSON.
+7. El resultado es un array de bytes UTF-8 que se escribe en la respuesta HTTP con `Content-Type: application/json`.
+8. Tomcat envía esos bytes por la red; el cliente los recibe como texto JSON.
+
+### Por qué el mapa Java no viaja como objeto Java por la red
+
+La red solo transporta bytes, no objetos Java vivos. El `Map` existe solo dentro de la JVM del servidor. El conversor JSON lo transforma en una representación textual (`{"application":"hello-server",...}`) que es independiente del lenguaje y puede ser leída por cualquier cliente HTTP.
+
 ## Política de IA
 
 No se permite IA generativa. Esta actividad establece la línea base necesaria para evaluar herramientas de IA de forma crítica en unidades posteriores.
